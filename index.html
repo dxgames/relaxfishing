@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Relax Fishing</title>
 
-<meta property="og:title" content="Relax Fishing - v1.2">
+<meta property="og:title" content="Relax Fishing - v1.3">
 <meta property="og:description" content="¡Relájate pescando en este divertido simulador de pesca! 🎣">
 <meta property="og:image" content="assets/images/ui/previsualizacion.jpg">
 <meta property="og:type" content="website">
@@ -171,6 +171,22 @@ canvas {
     cursor: pointer;
     font-weight: 600;
 }
+/* ---------- ÁLBUM DE COLECCIÓN ---------- */
+#albumModal .modal-content { max-width: 520px; max-height: 86vh; overflow-y: auto; }
+#albumProgress { font-weight: 600; color: #2980b9; margin: 4px 0 12px; }
+#albumGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.album-item {
+    background: #d6eaf8; border-radius: 12px; padding: 8px 4px;
+    text-align: center; position: relative;
+}
+.album-item img { width: 64px; height: 64px; object-fit: contain; }
+.album-item.locked img { filter: grayscale(1) brightness(0.25); opacity: 0.45; }
+.album-item .album-name { font-size: 13px; font-weight: 600; color: #1a5276; line-height: 1.15; }
+.album-item.locked .album-name { color: #808b96; }
+.album-item .album-count {
+    position: absolute; top: 4px; right: 6px; background: #2ecc71; color: #063b2a;
+    border-radius: 10px; font-size: 11px; font-weight: 700; padding: 1px 7px;
+}
 </style>
 </head>
 
@@ -183,6 +199,7 @@ canvas {
   id="titleImage"
 />
   <button id="playBtn" class="menu-button">¡A PESCAR!</button>
+  <button id="albumBtn" class="menu-button option-button">📖 Álbum de Peces</button>
   <button id="settingsBtn" class="menu-button option-button">Ajustes</button> 
   <button id="howToPlayBtn" class="menu-button option-button">¿Cómo Jugar?</button>
   <button id="aboutBtn" class="menu-button option-button">Acerca de</button>
@@ -195,36 +212,51 @@ canvas {
 <div id="settingsModal" class="modal">
     <div class="modal-content">
         <button class="close-btn" onclick="document.getElementById('settingsModal').style.display='none';">X</button>
-        <h3>⚙️ Ajustes</h3>
+        <h3 id="settingsTitle">⚙️ Ajustes</h3>
         <div class="setting-item">
-            <span>Sonido (SFX)</span>
+            <span id="sfxLabel">Sonido (SFX)</span>
             <button id="toggleSfxBtn" class="setting-btn">ENCENDIDO</button>
         </div>
         <div class="setting-item">
-            <span>Ambiente (BGM)</span>
+            <span id="bgmLabel">Ambiente (BGM)</span>
             <button id="toggleBgmBtn" class="setting-btn">ENCENDIDO</button>
         </div>
+        <div class="setting-item">
+            <span id="langLabel">Idioma</span>
+            <button id="toggleLanguageBtn" class="setting-btn">Español</button>
+        </div>
+    </div>
+</div>
+
+<div id="albumModal" class="modal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="document.getElementById('albumModal').style.display='none';">X</button>
+        <h3 id="albumTitle">📖 Álbum de Peces</h3>
+        <p id="albumProgress"></p>
+        <div id="albumGrid"></div>
     </div>
 </div>
 
 <div id="howToPlayModal" class="modal">
     <div class="modal-content">
         <button class="close-btn" onclick="document.getElementById('howToPlayModal').style.display='none';">X</button>
-        <h3>🎣 ¿Cómo Jugar?</h3>
+    <h3 id="howTitle">🎣 ¿Cómo Jugar?</h3>
+    <div id="howBody">
         <p>¡Bienvenido a una experiencia relajante en este simulador de pesca!</p>
         <p>Para comenzar a pescar toca la pantalla en la dirección en la que quieres lanzar el sedal y mantenla presionada para controlar la fuerza del lanzamiento. Cuando lances el sedal espera a que un pez pique el anzuelo.</p>
-        <p>Cuando pique, toca la pantalla, luego toca las veces necesarias en la **zona color verde** de la barra que aparece en la parte superior hasta capturar al pez. ¡Si tocas la zona roja el pez escapará!</p>
+        <p>Cuando pique, toca la pantalla, luego toca las veces necesarias en la zona color verde de la barra que aparece en la parte superior hasta capturar al pez. ¡Si tocas la zona roja el pez escapará!</p>
         <p><strong>Cuidado con la Piraña:</strong> ¡Te quitará puntos!</p>
-        <p>¡Diviértete!</p>
+    <p>Completa tu Álbum de Peces capturando las 19 especies. ¡Diviértete!</p>
+    </div>
     </div>
 </div>
 
 <div id="aboutModal" class="modal">
     <div class="modal-content">
         <button class="close-btn" onclick="document.getElementById('aboutModal').style.display='none';">X</button>
-        <h3>ℹ️ Acerca de Relax Fishing</h3>
-        <p>Creado por DX GAMES</p>
-        <p>Versión: v1.2</p>
+    <h3 id="aboutTitle">ℹ️ Acerca de Relax Fishing</h3>
+    <p id="aboutCreated">Creado por DX GAMES</p>
+        <p id="aboutVersion">Versión: v1.3</p>
     </div>
 </div>
 
@@ -241,9 +273,68 @@ const toggleBgmBtn = document.getElementById("toggleBgmBtn");
 const howToPlayBtn = document.getElementById("howToPlayBtn");
 const aboutBtn = document.getElementById("aboutBtn");
 
+const albumBtn = document.getElementById("albumBtn");
+const albumModal = document.getElementById("albumModal");
+const toggleLanguageBtn = document.getElementById("toggleLanguageBtn");
 const settingsModal = document.getElementById("settingsModal");
 const howToPlayModal = document.getElementById("howToPlayModal");
 const aboutModal = document.getElementById("aboutModal");
+
+// ---------- IDIOMA (ES/EN) ----------
+let gameLang = 'es';
+try { const sl = localStorage.getItem('relaxFishingLang'); if (sl === 'en' || sl === 'es') gameLang = sl; } catch(e) {}
+const TRANSLATIONS = {
+  es: {
+    play: "¡A PESCAR!", album: "📖 Álbum de Peces", settings: "Ajustes",
+    howToPlay: "¿Cómo Jugar?", about: "Acerca de",
+    settingsTitle: "⚙️ Ajustes", sfx: "Sonido (SFX)", bgm: "Ambiente (BGM)", lang: "Idioma",
+    on: "ENCENDIDO", off: "APAGADO",
+    albumTitle: "📖 Álbum de Peces",
+    albumProgress: (a,b) => `Especies descubiertas: ${a} / ${b}`,
+    howTitle: "🎣 ¿Cómo Jugar?",
+    howBody: `<p>¡Bienvenido a una experiencia relajante en este simulador de pesca!</p>
+        <p>Para comenzar a pescar toca la pantalla en la dirección en la que quieres lanzar el sedal y mantenla presionada para controlar la fuerza del lanzamiento. Cuando lances el sedal espera a que un pez pique el anzuelo.</p>
+        <p>Cuando pique, toca la pantalla, luego toca las veces necesarias en la zona color verde de la barra que aparece en la parte superior hasta capturar al pez. ¡Si tocas la zona roja el pez escapará!</p>
+        <p><strong>Cuidado con la Piraña:</strong> ¡Te quitará puntos!</p>
+    <p>Completa tu Álbum de Peces capturando las 19 especies. ¡Diviértete!</p>`,
+    aboutTitle: "ℹ️ Acerca de Relax Fishing", aboutCreated: "Creado por DX GAMES", version: "Versión: v1.3",
+    fish: "Peces", record: "Récord",
+    hint: "Toca y mantén para lanzar la caña", bite: "¡Pica! ¡Toca!", charging: "Cargando...",
+    progress: "Progreso", caught: "¡CAPTURADO!", trap: "¡OUCH! -1 PTO", newSpecies: "¡Nueva especie!"
+  },
+  en: {
+    play: "GO FISHING!", album: "📖 Fish Album", settings: "Settings",
+    howToPlay: "How to Play?", about: "About",
+    settingsTitle: "⚙️ Settings", sfx: "Sound (SFX)", bgm: "Ambience (BGM)", lang: "Language",
+    on: "ON", off: "OFF",
+    albumTitle: "📖 Fish Album",
+    albumProgress: (a,b) => `Species discovered: ${a} / ${b}`,
+    howTitle: "🎣 How to Play?",
+    howBody: `<p>Welcome to a relaxing fishing simulator!</p>
+    <p>Touch and hold the screen to charge your cast, then release to throw the line. Wait for a fish to bite.</p>
+    <p>When it bites, tap the screen, then tap in the green zone of the bar at the top as many times as needed to catch the fish. Tap in the red zone and it will escape!</p>
+    <p><strong>Beware the Piranha:</strong> it will take your points!</p>
+    <p>Complete your Fish Album by catching all 19 species. Have fun!</p>`,
+    aboutTitle: "ℹ️ About Relax Fishing", aboutCreated: "Created by DX GAMES", version: "Version: v1.3",
+    fish: "Fish", record: "Record",
+    hint: "Touch and hold to cast", bite: "Bite! Tap!", charging: "Charging...",
+    progress: "Progress", caught: "CAUGHT!", trap: "OUCH! -1 PT", newSpecies: "New species!"
+  }
+};
+function t(key) { return (TRANSLATIONS[gameLang] || TRANSLATIONS.es)[key]; }
+function applyLanguage() {
+    const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    set('playBtn', t('play')); set('albumBtn', t('album')); set('settingsBtn', t('settings'));
+    set('howToPlayBtn', t('howToPlay')); set('aboutBtn', t('about'));
+    set('settingsTitle', t('settingsTitle')); set('sfxLabel', t('sfx')); set('bgmLabel', t('bgm'));
+    set('langLabel', t('lang')); set('albumTitle', t('albumTitle'));
+    set('howTitle', t('howTitle')); set('aboutTitle', t('aboutTitle'));
+    set('aboutCreated', t('aboutCreated')); set('aboutVersion', t('version'));
+    const hb = document.getElementById('howBody'); if (hb) hb.innerHTML = t('howBody');
+    if (toggleLanguageBtn) toggleLanguageBtn.textContent = gameLang === 'es' ? 'Español' : 'English';
+    updateSfxButtonText(); updateBgmButtonText();
+    if (typeof renderAlbum === 'function') renderAlbum();
+}
 
 // Variables globales
 let assetsLoaded = false;
@@ -308,11 +399,11 @@ let isBgmOn = true;
 let isSfxOn = true;
 
 function updateSfxButtonText() {
-    toggleSfxBtn.textContent = isSfxOn ? "ENCENDIDO" : "APAGADO";
+    toggleSfxBtn.textContent = isSfxOn ? t('on') : t('off');
 }
 
 function updateBgmButtonText() {
-    toggleBgmBtn.textContent = isBgmOn ? "ENCENDIDO" : "APAGADO";
+    toggleBgmBtn.textContent = isBgmOn ? t('on') : t('off');
 }
 
 function playSound(key) {
@@ -373,6 +464,12 @@ toggleSfxBtn.onclick = () => {
 };
 
 howToPlayBtn.onclick = () => { howToPlayModal.style.display = 'flex'; };
+albumBtn.onclick = () => { renderAlbum(); albumModal.style.display = 'flex'; };
+toggleLanguageBtn.onclick = () => {
+    gameLang = gameLang === 'es' ? 'en' : 'es';
+    try { localStorage.setItem('relaxFishingLang', gameLang); } catch(e) {}
+    applyLanguage();
+};
 aboutBtn.onclick = () => { aboutModal.style.display = 'flex'; };
 
 
@@ -381,32 +478,32 @@ const rodSprite = img("assets/images/sprites/cana.png");
 
 // DB de Peces (Sin cambios, solo se mantiene lo corregido anteriormente)
 const FISH_DB = {
-    small: [ 
-        { src: 'assets/images/sprites/betta.png', facing: 'D' },
-        { src: 'assets/images/sprites/pezdorado.png', facing: 'D' },
-        { src: 'assets/images/sprites/pezpayaso.png', facing: 'D' },
-        { src: 'assets/images/sprites/sardina.png', facing: 'D' },
-        { src: 'assets/images/sprites/tetraneon.png', facing: 'D' },
-        { src: 'assets/images/sprites/pirana.png', facing: 'I', type: 'trap' }
+    small: [
+        { id:'betta', nameEs:'Pez Betta', nameEn:'Betta Fish', src: 'assets/images/sprites/betta.png', facing: 'D' },
+        { id:'pezdorado', nameEs:'Pez Dorado', nameEn:'Goldfish', src: 'assets/images/sprites/pezdorado.png', facing: 'D' },
+        { id:'pezpayaso', nameEs:'Pez Payaso', nameEn:'Clownfish', src: 'assets/images/sprites/pezpayaso.png', facing: 'D' },
+        { id:'sardina', nameEs:'Sardina', nameEn:'Sardine', src: 'assets/images/sprites/sardina.png', facing: 'D' },
+        { id:'tetraneon', nameEs:'Tetra Neón', nameEn:'Neon Tetra', src: 'assets/images/sprites/tetraneon.png', facing: 'D' },
+        { id:'pirana', nameEs:'Piraña', nameEn:'Piranha', src: 'assets/images/sprites/pirana.png', facing: 'I', type: 'trap' }
     ],
-    medium: [ 
-        { src: 'assets/images/sprites/bagre.png', facing: 'D' },
-        { src: 'assets/images/sprites/koi.png', facing: 'I' },
-        { src: 'assets/images/sprites/lobina.png', facing: 'D' },
-        { src: 'assets/images/sprites/pargo.png', facing: 'D' },
-        { src: 'assets/images/sprites/trucha.png', facing: 'D' }
+    medium: [
+        { id:'bagre', nameEs:'Bagre', nameEn:'Catfish', src: 'assets/images/sprites/bagre.png', facing: 'D' },
+        { id:'koi', nameEs:'Pez Koi', nameEn:'Koi Fish', src: 'assets/images/sprites/koi.png', facing: 'I' },
+        { id:'lobina', nameEs:'Lobina', nameEn:'Bass', src: 'assets/images/sprites/lobina.png', facing: 'D' },
+        { id:'pargo', nameEs:'Pargo', nameEn:'Snapper', src: 'assets/images/sprites/pargo.png', facing: 'D' },
+        { id:'trucha', nameEs:'Trucha', nameEn:'Trout', src: 'assets/images/sprites/trucha.png', facing: 'D' }
     ],
-    heavy: [ 
-        { src: 'assets/images/sprites/atun.png', facing: 'I' },
-        { src: 'assets/images/sprites/barracuda.png', facing: 'D' },
-        { src: 'assets/images/sprites/mahimahi.png', facing: 'I' },
-        { src: 'assets/images/sprites/mero.png', facing: 'D' },
-        { src: 'assets/images/sprites/salmon.png', facing: 'D' }
+    heavy: [
+        { id:'atun', nameEs:'Atún', nameEn:'Tuna', src: 'assets/images/sprites/atun.png', facing: 'I' },
+        { id:'barracuda', nameEs:'Barracuda', nameEn:'Barracuda', src: 'assets/images/sprites/barracuda.png', facing: 'D' },
+        { id:'mahimahi', nameEs:'Mahi Mahi', nameEn:'Mahi Mahi', src: 'assets/images/sprites/mahimahi.png', facing: 'I' },
+        { id:'mero', nameEs:'Mero', nameEn:'Grouper', src: 'assets/images/sprites/mero.png', facing: 'D' },
+        { id:'salmon', nameEs:'Salmón', nameEn:'Salmon', src: 'assets/images/sprites/salmon.png', facing: 'D' }
     ],
-    legend: [ 
-        { src: 'assets/images/sprites/ballena.png', facing: 'D' },
-        { src: 'assets/images/sprites/calamar.png', facing: 'I' },
-        { src: 'assets/images/sprites/mantarraya.png', facing: 'I' }
+    legend: [
+        { id:'ballena', nameEs:'Ballena', nameEn:'Whale', src: 'assets/images/sprites/ballena.png', facing: 'D' },
+        { id:'calamar', nameEs:'Calamar', nameEn:'Squid', src: 'assets/images/sprites/calamar.png', facing: 'I' },
+        { id:'mantarraya', nameEs:'Mantarraya', nameEn:'Manta Ray', src: 'assets/images/sprites/mantarraya.png', facing: 'I' }
     ]
 };
 
@@ -414,6 +511,38 @@ for(let cat in FISH_DB) {
     FISH_DB[cat].forEach(fish => {
         fish.imgObj = img(fish.src);
     });
+}
+
+// ---------- COLECCIÓN / ÁLBUM ----------
+let collection = {};
+try { collection = JSON.parse(localStorage.getItem('relaxFishingCollection') || '{}') || {}; } catch(e) { collection = {}; }
+function allSpecies() {
+    const list = [];
+    for (let cat in FISH_DB) FISH_DB[cat].forEach(f => list.push(f));
+    return list;
+}
+function recordCatch(def) {
+    const isNew = !collection[def.id];
+    collection[def.id] = (collection[def.id] || 0) + 1;
+    try { localStorage.setItem('relaxFishingCollection', JSON.stringify(collection)); } catch(e) {}
+    return isNew;
+}
+function renderAlbum() {
+    const grid = document.getElementById('albumGrid');
+    const prog = document.getElementById('albumProgress');
+    if (!grid) return;
+    const species = allSpecies();
+    const found = species.filter(f => collection[f.id]).length;
+    if (prog) prog.textContent = t('albumProgress')(found, species.length);
+    grid.innerHTML = species.map(f => {
+        const count = collection[f.id] || 0;
+        const name = count ? (gameLang === 'es' ? f.nameEs : f.nameEn) : '???';
+        return `<div class="album-item${count ? '' : ' locked'}">
+            ${count ? `<span class="album-count">x${count}</span>` : ''}
+            <img src="${f.src}" alt="${name}">
+            <div class="album-name">${name}</div>
+        </div>`;
+    }).join('');
 }
 
 const rarities = {
@@ -425,7 +554,9 @@ const rarities = {
 
 // ---------- ESTADO DE JUEGO ----------
 let fishes=[];
-let bubbles=[]; 
+let bubbles=[];
+let splashRings=[];
+function spawnSplash(x, y) { splashRings.push({ x, y, r: 4, alpha: 0.8 }); }
 let maxFishes=15; 
 let state="idle"; 
 let targetFish=null;
@@ -449,7 +580,7 @@ const maxCastTime = 2000;
 let nextBiteTime = 0; 
 
 function setNewBiteTimer() {
-  const randomDelay = Math.random() * 15000 + 5000; 
+  const randomDelay = Math.random() * 5500 + 2500; 
   nextBiteTime = Date.now() + randomDelay;
 }
 
@@ -698,7 +829,7 @@ function loop(){
       else currentLureX = lureTargetX;
 
       if (isYFinished && isXFinished) {
-          if (nextBiteTime === 0) setNewBiteTimer();
+          if (nextBiteTime === 0) { setNewBiteTimer(); spawnSplash(currentLureX, currentLureY); }
 
           if (Date.now() >= nextBiteTime) {
               const lureX = currentLureX;
@@ -723,6 +854,7 @@ function loop(){
                   targetFish = closestFish;
                   targetFish.biteSoundPlayed = false; 
                   state = "bite";
+                  spawnSplash(currentLureX, currentLureY);
                   scareFishes(currentLureX, currentLureY);
               } else {
                   nextBiteTime = Date.now() + 2000;
@@ -743,6 +875,17 @@ function loop(){
           console.error("Error pez", e);
           fishes.splice(i, 1);
       }
+    }
+
+    for (let i = splashRings.length - 1; i >= 0; i--) {
+        const ring = splashRings[i];
+        ring.r += 1.6; ring.alpha -= 0.025;
+        if (ring.alpha <= 0) { splashRings.splice(i, 1); continue; }
+        ctx.strokeStyle = `rgba(255,255,255,${ring.alpha})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(ring.x, ring.y, ring.r, ring.r * 0.35, 0, 0, Math.PI * 2);
+        ctx.stroke();
     }
 
     drawRod();
@@ -843,10 +986,7 @@ function startReel(){
   const castDepth = Math.max(0, maxLureY - lureTargetY);
   const normalizedDepth = castDepth / castRange; 
 
-  const minHits = 3;
-  const maxHits = 10;
-  needed = minHits + Math.ceil((maxHits - minHits) * normalizedDepth);
-  needed = Math.max(minHits, needed); 
+  needed = rarityData.hits + Math.round(normalizedDepth * 2);
   
   fishReelY = currentLureY; 
   fishReelX = currentLureX; 
@@ -887,7 +1027,7 @@ function updateReel(){
     
   ctx.fillStyle="#fff";
   ctx.fillRect(x+linePos*w-2,y-6,4,30);
-  ctx.fillText(`Progreso ${progress}/${needed}`,x,y+40);
+  ctx.fillText(`${t('progress')} ${progress}/${needed}`,x,y+40);
 }
 
 function reelClick(){
@@ -936,7 +1076,8 @@ function catchFish(){
   }
 
   catchAnim.active = true;
-  catchAnim.fish = targetFish; 
+  catchAnim.fish = targetFish;
+  catchAnim.isNew = recordCatch(targetFish.def);
   catchAnim.scale = 0.1;
   catchAnim.timer = 0;
 
@@ -1022,10 +1163,17 @@ function drawCatchAnim() {
     ctx.font = "bold 40px Fredoka";
     ctx.textAlign = "center";
     
-    let msg = "¡CAPTURADO!";
-    if (f.def.type === 'trap') msg = "¡OUCH! -1 PTO";
-    
+    let msg = t('caught');
+    if (f.def.type === 'trap') msg = t('trap');
     ctx.fillText(msg, 0, size/2 + 60);
+    ctx.font = "bold 30px Fredoka";
+    ctx.fillStyle = "#ffeaa7";
+    ctx.fillText(gameLang === 'es' ? f.def.nameEs : f.def.nameEn, 0, size/2 + 100);
+    if (catchAnim.isNew) {
+        ctx.font = "bold 24px Fredoka";
+        ctx.fillStyle = "#2ecc71";
+        ctx.fillText("✨ " + t('newSpecies') + " ✨", 0, size/2 + 134);
+    }
 
     ctx.restore();
 }
@@ -1033,36 +1181,62 @@ function drawCatchAnim() {
 function drawRod(){
   const rodWidth = 100;
   const rodHeight = 200;
-  const rodDrawX = canvas.width/2 - rodWidth/2 + 20; 
-  
+  const rodDrawX = canvas.width/2 - rodWidth/2 + 20;
+  const pivotX = rodDrawX + rodWidth / 2;
+  const pivotY = rodDrawY + rodHeight;
+  const now = Date.now();
+
+  // Ángulo de la caña según el estado: se dobla al cargar, se balancea
+  // esperando, tiembla cuando pica y al recoger.
+  let angle = Math.sin(now * 0.0015) * 0.02;
+  if (state === "charging") {
+      const chargeNorm = Math.min((now - chargeStartTime) / maxCastTime, 1);
+      angle = -0.38 * chargeNorm;
+  } else if (state === "waiting") {
+      angle = Math.sin(now * 0.002) * 0.035;
+  } else if (state === "bite") {
+      angle = Math.sin(now * 0.045) * 0.07;
+  } else if (state === "reel") {
+      angle = -0.14 + Math.sin(now * 0.03) * 0.045;
+  }
+
   ctx.save();
-  ctx.drawImage(rodSprite, rodDrawX, rodDrawY, rodWidth, rodHeight);
+  ctx.translate(pivotX, pivotY);
+  ctx.rotate(angle);
+  ctx.drawImage(rodSprite, -rodWidth/2, -rodHeight, rodWidth, rodHeight);
   ctx.restore();
 
-  const rodLineStartX = rodDrawX + rodWidth / 2; 
-  const rodLineStartY = rodDrawY; 
+  const rodLineStartX = pivotX + Math.sin(angle) * rodHeight;
+  const rodLineStartY = pivotY - Math.cos(angle) * rodHeight;
 
   if(state !== "idle" && state !== "charging"){
-    ctx.strokeStyle="#000"; 
-    ctx.lineWidth = 1; 
-    ctx.beginPath();
-    ctx.moveTo(rodLineStartX, rodLineStartY); 
-
     let lureX = currentLureX;
-    let lureY = currentLureY; 
+    let lureY = currentLureY;
 
     if (state === "reel" && targetFish) {
       lureX = targetFish.x;
       lureY = targetFish.y;
     }
-    
-    ctx.lineTo(lureX, lureY);
+
+    // Sedal con curva: flojo esperando, tenso al recoger
+    const sag = state === "reel" ? 4 : 34;
+    const midX = (rodLineStartX + lureX) / 2;
+    const midY = (rodLineStartY + lureY) / 2 + sag;
+    ctx.strokeStyle="rgba(20,20,20,0.85)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(rodLineStartX, rodLineStartY);
+    ctx.quadraticCurveTo(midX, midY, lureX, lureY);
     ctx.stroke();
-    
-    if(state === "waiting" || (state === "reel" && targetFish === null)){
-        ctx.fillStyle="#C0C0C0"; 
+
+    if(state === "waiting" || state === "bite"){
+        ctx.fillStyle="#e74c3c";
         ctx.beginPath();
-        ctx.arc(lureX, lureY, 3, 0, Math.PI * 2); 
+        ctx.arc(lureX, lureY, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle="#ffffff";
+        ctx.beginPath();
+        ctx.arc(lureX, lureY - 2, 2, 0, Math.PI * 2);
         ctx.fill();
     }
   }
@@ -1071,14 +1245,14 @@ function drawRod(){
 function drawUI(){
   ctx.fillStyle="#fff";
   ctx.font="16px Fredoka";
-  ctx.fillText(`Peces: ${fishCount}`,10,20);
-  ctx.fillText(`Récord: ${fishRecord}`,10,40); 
+  ctx.fillText(`${t('fish')}: ${fishCount}`,10,20);
+  ctx.fillText(`${t('record')}: ${fishRecord}`,10,40); 
   
   if(state==="idle") {
-    ctx.fillText("Toca y mantén para lanzar la caña",canvas.width/2-110,canvas.height/2);
+    ctx.textAlign = "center"; ctx.fillText(t('hint'),canvas.width/2,canvas.height/2); ctx.textAlign = "left";
   }
   if(state==="bite") {
-    ctx.fillText("¡Pica! Toca!",canvas.width/2-40,canvas.height/2);
+    ctx.textAlign = "center"; ctx.fillText(t('bite'),canvas.width/2,canvas.height/2); ctx.textAlign = "left";
   }
 
   if(state==="charging"){
@@ -1095,10 +1269,11 @@ function drawUI(){
     ctx.fillRect(barX, barY, barWidth * normalizedCharge, 10);
 
     ctx.fillStyle="#fff";
-    ctx.fillText("Cargando...", canvas.width/2 - 40, canvas.height/2 + 30);
+    ctx.textAlign = "center"; ctx.fillText(t('charging'), canvas.width/2, canvas.height/2 + 30); ctx.textAlign = "left";
   }
 }
 
+applyLanguage();
 checkAssetsLoading();
 </script>
 </body>
