@@ -7,13 +7,13 @@
 
 <meta property="og:title" content="Relax Fishing - v1.2">
 <meta property="og:description" content="¡Relájate pescando en este divertido simulador de pesca! 🎣">
-<meta property="og:image" content="sprites/recursos/previsualizacion.jpg">
+<meta property="og:image" content="assets/images/ui/previsualizacion.jpg">
 <meta property="og:type" content="website">
 
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="sprites/recursos/previsualizacion.jpg">
-<link rel="apple-touch-icon" href="sprites/recursos/icono.jpg">
-<link rel="icon" href="sprites/recursos/icono.jpg">
+<meta name="twitter:image" content="assets/images/ui/previsualizacion.jpg">
+<link rel="apple-touch-icon" href="assets/images/ui/icono.jpg">
+<link rel="icon" href="assets/images/ui/icono.jpg">
 
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
 
@@ -31,7 +31,7 @@ html, body {
 canvas {
   display: block;
   /* Fondo actualizado */
-  background-image: url("sprites/recursos/aguaanimada.gif");
+  background-image: url("assets/images/sprites/aguaanimada.gif");
   background-size: cover;
   background-position: center;
 }
@@ -178,7 +178,7 @@ canvas {
 
 <div id="menu">
   <img 
-  src="sprites/recursos/titulo.jpg" 
+  src="assets/images/ui/titulo.png" 
   alt="Relax Fishing"
   id="titleImage"
 />
@@ -285,7 +285,7 @@ function checkAssetsLoading() {
 
 // ---------- AUDIO ACTUALIZADO ----------
 // Sonido ambiental
-const audioBGM = new Audio("audio/agua.mp3");
+const audioBGM = new Audio("assets/audio/agua.mp3");
 audioBGM.loop = true;
 audioBGM.volume = 0.5;
 
@@ -294,13 +294,13 @@ let audioReel = null;
 // Mapeo de efectos de sonido
 const sfx = {
     // Sonido de la caña de pescar en el minijuego de pesca
-    cast: "audio/pescando.mp3", 
+    cast: "assets/audio/pescando.mp3", 
     
     // Sonido de cuando la caña cae al agua (usado en bite/pique)
-    bite: "audio/splash.mp3", 
+    bite: "assets/audio/splash.mp3", 
     
     // Sonido del pez cuando escapa y cuando es capturado
-    escape: "audio/chapoteo.mp3" 
+    escape: "assets/audio/chapoteo.mp3" 
 };
 
 let isMuted = false;
@@ -377,36 +377,36 @@ aboutBtn.onclick = () => { aboutModal.style.display = 'flex'; };
 
 
 // ---------- SPRITES ----------
-const rodSprite = img("sprites/caña/caña.png");
+const rodSprite = img("assets/images/sprites/cana.png");
 
 // DB de Peces (Sin cambios, solo se mantiene lo corregido anteriormente)
 const FISH_DB = {
     small: [ 
-        { src: 'sprites/peces/chicos/betta.png', facing: 'D' },
-        { src: 'sprites/peces/chicos/pezdorado.png', facing: 'D' },
-        { src: 'sprites/peces/chicos/pezpayaso.png', facing: 'D' },
-        { src: 'sprites/peces/chicos/sardina.png', facing: 'D' },
-        { src: 'sprites/peces/chicos/tetraneon.png', facing: 'D' },
-        { src: 'sprites/peces/especiales/piraña.png', facing: 'I', type: 'trap' }
+        { src: 'assets/images/sprites/betta.png', facing: 'D' },
+        { src: 'assets/images/sprites/pezdorado.png', facing: 'D' },
+        { src: 'assets/images/sprites/pezpayaso.png', facing: 'D' },
+        { src: 'assets/images/sprites/sardina.png', facing: 'D' },
+        { src: 'assets/images/sprites/tetraneon.png', facing: 'D' },
+        { src: 'assets/images/sprites/pirana.png', facing: 'I', type: 'trap' }
     ],
     medium: [ 
-        { src: 'sprites/peces/medianos/bagre.png', facing: 'D' },
-        { src: 'sprites/peces/medianos/koi.png', facing: 'I' },
-        { src: 'sprites/peces/medianos/lobina.png', facing: 'D' },
-        { src: 'sprites/peces/medianos/pargo.png', facing: 'D' },
-        { src: 'sprites/peces/medianos/trucha.png', facing: 'D' }
+        { src: 'assets/images/sprites/bagre.png', facing: 'D' },
+        { src: 'assets/images/sprites/koi.png', facing: 'I' },
+        { src: 'assets/images/sprites/lobina.png', facing: 'D' },
+        { src: 'assets/images/sprites/pargo.png', facing: 'D' },
+        { src: 'assets/images/sprites/trucha.png', facing: 'D' }
     ],
     heavy: [ 
-        { src: 'sprites/peces/grandes/atun.png', facing: 'I' },
-        { src: 'sprites/peces/grandes/barracuda.png', facing: 'D' },
-        { src: 'sprites/peces/grandes/mahimahi.png', facing: 'I' },
-        { src: 'sprites/peces/grandes/mero.png', facing: 'D' },
-        { src: 'sprites/peces/grandes/salmon.png', facing: 'D' }
+        { src: 'assets/images/sprites/atun.png', facing: 'I' },
+        { src: 'assets/images/sprites/barracuda.png', facing: 'D' },
+        { src: 'assets/images/sprites/mahimahi.png', facing: 'I' },
+        { src: 'assets/images/sprites/mero.png', facing: 'D' },
+        { src: 'assets/images/sprites/salmon.png', facing: 'D' }
     ],
     legend: [ 
-        { src: 'sprites/peces/especiales/ballena.png', facing: 'D' },
-        { src: 'sprites/peces/especiales/calamar.png', facing: 'I' },
-        { src: 'sprites/peces/especiales/mantarraya.png', facing: 'I' }
+        { src: 'assets/images/sprites/ballena.png', facing: 'D' },
+        { src: 'assets/images/sprites/calamar.png', facing: 'I' },
+        { src: 'assets/images/sprites/mantarraya.png', facing: 'I' }
     ]
 };
 
